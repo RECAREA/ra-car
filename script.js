@@ -762,6 +762,8 @@ function renderVehicleCard(vehicle, index = 0) {
 
 function renderVehicleError() {
   if (vehicleError) {
+    // 실패했을 때만 문구를 넣는다. HTML에 미리 적어 두면 검색·AI 로봇이 늘 실패한 페이지로 읽는다.
+    vehicleError.textContent ||= "차량 정보를 불러오지 못했습니다";
     vehicleError.hidden = false;
   }
   if (vehicleGrid) {

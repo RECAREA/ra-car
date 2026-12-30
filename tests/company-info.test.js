@@ -1,0 +1,37 @@
+const assert = require("node:assert/strict");
+const { existsSync, readFileSync } = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+
+const root = path.resolve(__dirname, "..");
+const read = file => readFileSync(path.join(root, file), "utf8");
+const publicPages = ["landing/index.html", "vehicles.html", "terms.html", "privacy.html", "inquiry/showroom/runtime.mjs"];
+
+test("public pages name the same company, representative and email", () => {
+  for (const file of publicPages) {
+    const text = read(file);
+    assert.match(text, /리카오토플랜/, `${file} company`);
+    assert.match(text, /조홍철/, `${file} representative`);
+    assert.match(text, /recarplan@gmail\.com/, `${file} email`);
+    assert.match(text, /325-60-00844|010-6573-1038/, `${file} number or phone`);
+    assert.doesNotMatch(text, /조용[철천]/, `${file} has an old name`);
+    const mails = text.match(/[\w.+-]+@gmail\.com/g);
+    assert.deepEqual([...new Set(mails)], ["recarplan@gmail.com"], `${file} has another address`);
+  }
+  for (const file of ["landing/index.html", "vehicles.html"]) assert.match(read(file), /re-car\.kr과는 다른 회사/);
+});
+
+test("sitemap lists only pages that search engines may index", () => {
+  const paths = [...read("sitemap.xml").matchAll(/<loc>https:\/\/recarplan\.com\/([^<]*)<\/loc>/g)].map(match => match[1]);
+  assert.ok(paths.includes("landing/") && paths.includes("vehicles.html"));
+  for (const item of paths.filter(Boolean)) {
+    const file = item.endsWith("/") ? `${item}index.html` : item;
+    assert.ok(existsSync(path.join(root, file)), `${item} is missing`);
+    assert.doesNotMatch(read(file), /<meta name="robots" content="noindex/, `${item} is noindex`);
+  }
+});
+
+test("the vehicle list does not state a failure before one happens", () => {
+  assert.doesNotMatch(read("vehicles.html"), /불러오지 못했습니다/);
+  assert.match(read("script.js"), /vehicleError\.textContent \|\|= "차량 정보를 불러오지 못했습니다"/);
+});
