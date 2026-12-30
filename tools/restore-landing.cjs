@@ -5,6 +5,11 @@ const root = path.resolve(__dirname, "..");
 let html = fs.readFileSync(path.join(root, "tests/fixtures/legacy-home.html"), "utf8");
 html = html.replaceAll('="./', '="/');
 html = html.replace('<dd>조용철</dd>', '<dd>조홍철</dd>');
+// 공개 페이지의 회사 메일은 앱과 같은 주소로 통일한다.
+html = html.replace(/mailto:[^"]+">[^<]+<\/a>/, 'mailto:recarplan@gmail.com">recarplan@gmail.com</a>');
+html = html.replace("고객에게 맞는 상담을 안내합니다.</p>\n      </div>\n      <dl class=\"business-info\">", "고객에게 맞는 상담을 안내합니다. 이름이 비슷한 중고 장기렌트 사이트 re-car.kr과는 다른 회사입니다.</p>\n      </div>\n      <dl class=\"business-info\">");
+// 첫 화면과 안내 페이지는 다른 문서이므로 WebPage 정보는 안내 페이지 주소를 가리킨다.
+html = html.replace('"@id": "https://recarplan.com/#webpage",\n            "url": "https://recarplan.com/"', '"@id": "https://recarplan.com/landing/#webpage",\n            "url": "https://recarplan.com/landing/"');
 html = html.replaceAll('content="https://recarplan.com/"', 'content="https://recarplan.com/landing/"')
   .replace('rel="canonical" href="https://recarplan.com/"', 'rel="canonical" href="https://recarplan.com/landing/"');
 // The archived time-deal widget derived discounts locally; it is not a live offer feed.
@@ -28,7 +33,8 @@ html = html.replaceAll("장기렌트·자동차리스 견적", "장기렌트 견
 html = html.replaceAll("<a href=\"#compare\">렌트·리스</a>", "<a href=\"#compare\">이용 안내</a>");
 html = html.replaceAll("<a href=\"#compare\">렌트·리스 비교</a>", "<a href=\"#compare\">이용 안내</a>");
 html = html.replaceAll("<span>렌트·리스</span></a>", "<span>이용 안내</span></a>");
-if (html.includes('src="./') || html.includes('href="./') || html.includes('class="quote-form"') || html.includes('id="timeDealGrid"')) {
+if (html.includes('src="./') || html.includes('href="./') || html.includes('class="quote-form"') || html.includes('id="timeDealGrid"')
+  || !html.includes("mailto:recarplan@gmail.com\"") || !html.includes("re-car.kr") || !html.includes("/landing/#webpage")) {
   throw new Error("Review landing resource paths and inquiry separation before publishing");
 }
 const target = path.join(root, "landing/index.html");

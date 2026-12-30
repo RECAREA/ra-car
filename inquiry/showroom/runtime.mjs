@@ -22,7 +22,7 @@ const site = {
   name: "RE:CAR", nameKo: "리카", company: "리카오토플랜", ceo: "조홍철", bizNo: "325-60-00844",
   address: "경기도 부천시 원미구 신흥로 40, 709호(심곡동, 디오스빌)",
   bizType: "정보통신업, 도매 및 소매업", bizItem: "응용 소프트웨어 개발 및 공급업, 전자상거래 소매업",
-  tel: "010-6573-1038", email: "jhxox666@gmail.com", hours: "평일 09:00 ~ 18:00", kakao: "https://open.kakao.com/o/s7SanMki",
+  tel: "010-6573-1038", email: "recarplan@gmail.com", hours: "평일 09:00 ~ 18:00", kakao: "https://open.kakao.com/o/s7SanMki",
 };
 const brandRows = [
   ["Hyundai", "hyundai", "현대", "HYUNDAI", "brand-hyundai.svg", true, ["현대"]],
