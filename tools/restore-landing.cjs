@@ -33,6 +33,10 @@ html = html.replaceAll("장기렌트·자동차리스 견적", "장기렌트 견
 html = html.replaceAll("<a href=\"#compare\">렌트·리스</a>", "<a href=\"#compare\">이용 안내</a>");
 html = html.replaceAll("<a href=\"#compare\">렌트·리스 비교</a>", "<a href=\"#compare\">이용 안내</a>");
 html = html.replaceAll("<span>렌트·리스</span></a>", "<span>이용 안내</span></a>");
+// 가격 없는 차종 안내 페이지로 가는 내부 링크입니다.
+html = html.replace(/(<details id="maturityGuide">[\s\S]*?<\/details>\s*<\/div>)/,
+  '$1\n        <p class="faq-more"><a class="home-button" href="/guide/sorento-carnival/">쏘렌토·카니발 비교 안내 <i data-lucide="chevron-right" aria-hidden="true"></i></a></p>');
+if (!html.includes('href="/guide/sorento-carnival/"')) throw new Error("Guide link is missing from the landing page");
 if (html.includes('src="./') || html.includes('href="./') || html.includes('class="quote-form"') || html.includes('id="timeDealGrid"')
   || !html.includes("mailto:recarplan@gmail.com\"") || !html.includes("re-car.kr") || !html.includes("/landing/#webpage")) {
   throw new Error("Review landing resource paths and inquiry separation before publishing");
