@@ -5,7 +5,7 @@ const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
 const read = file => readFileSync(path.join(root, file), "utf8");
-const publicPages = ["landing/index.html", "vehicles.html", "terms.html", "privacy.html", "inquiry/showroom/runtime.mjs"];
+const publicPages = ["landing/index.html", "vehicles.html", "terms.html", "privacy.html", "inquiry/showroom/runtime.mjs", "guide/sorento-carnival/index.html"];
 
 test("public pages name the same company, representative and email", () => {
   for (const file of publicPages) {
@@ -34,4 +34,12 @@ test("sitemap lists only pages that search engines may index", () => {
 test("the vehicle list does not state a failure before one happens", () => {
   assert.doesNotMatch(read("vehicles.html"), /불러오지 못했습니다/);
   assert.match(read("script.js"), /vehicleError\.textContent \|\|= "차량 정보를 불러오지 못했습니다"/);
+});
+
+test("the vehicle guide is listed, linked and carries no amounts", () => {
+  const page = read("guide/sorento-carnival/index.html");
+  assert.match(page, /<link rel="canonical" href="https:\/\/recarplan\.com\/guide\/sorento-carnival\/">/);
+  assert.match(read("sitemap.xml"), /<loc>https:\/\/recarplan\.com\/guide\/sorento-carnival\/<\/loc>/);
+  for (const file of ["landing/index.html", "vehicles.html"]) assert.match(read(file), /href="\/guide\/sorento-carnival\/"/);
+  assert.doesNotMatch(page, /\d[\d,.]*\s*(억|만)?\s*원|₩|최저가|승인 보장/);
 });
