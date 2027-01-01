@@ -5,7 +5,8 @@ const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
 const read = file => readFileSync(path.join(root, file), "utf8");
-const publicPages = ["landing/index.html", "vehicles.html", "terms.html", "privacy.html", "inquiry/showroom/runtime.mjs", "guide/sorento-carnival/index.html"];
+const publicPages = ["landing/index.html", "vehicles.html", "terms.html", "privacy.html", "inquiry/showroom/runtime.mjs",
+  "guide/sorento-carnival/index.html", "guide/rent-lease-installment-cost/index.html", "guide/quote-and-credit-check/index.html"];
 
 test("public pages name the same company, representative and email", () => {
   for (const file of publicPages) {
@@ -42,4 +43,21 @@ test("the vehicle guide is listed, linked and carries no amounts", () => {
   assert.match(read("sitemap.xml"), /<loc>https:\/\/recarplan\.com\/guide\/sorento-carnival\/<\/loc>/);
   for (const file of ["landing/index.html", "vehicles.html"]) assert.match(read(file), /href="\/guide\/sorento-carnival\/"/);
   assert.doesNotMatch(page, /\d[\d,.]*\s*(억|만)?\s*원|₩|최저가|승인 보장/);
+});
+
+test("every guide page is listed, reachable from another guide and carries no amounts", () => {
+  const slugs = ["sorento-carnival", "rent-lease-installment-cost", "quote-and-credit-check"];
+  const sitemap = read("sitemap.xml");
+  const linked = new Set();
+  for (const slug of slugs) {
+    const page = read(`guide/${slug}/index.html`);
+    assert.match(page, new RegExp(`<link rel="canonical" href="https://recarplan.com/guide/${slug}/">`), slug);
+    assert.ok(sitemap.includes(`<loc>https://recarplan.com/guide/${slug}/</loc>`), `${slug} not in sitemap`);
+    assert.doesNotMatch(page, /\d[\d,.]*\s*(억|만)?\s*원|₩|최저가|승인 보장/, slug);
+    for (const [, target] of page.matchAll(/href="\/guide\/([a-z0-9-]+)\/"/g)) {
+      assert.ok(existsSync(path.join(root, `guide/${target}/index.html`)), `${slug} links to missing ${target}`);
+      if (target !== slug) linked.add(target);
+    }
+  }
+  assert.deepEqual([...linked].sort(), [...slugs].sort());
 });
