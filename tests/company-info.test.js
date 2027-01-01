@@ -6,7 +6,7 @@ const test = require("node:test");
 const root = path.resolve(__dirname, "..");
 const read = file => readFileSync(path.join(root, file), "utf8");
 const publicPages = ["landing/index.html", "vehicles.html", "terms.html", "privacy.html", "inquiry/showroom/runtime.mjs",
-  "guide/sorento-carnival/index.html", "guide/rent-lease-installment-cost/index.html", "guide/quote-and-credit-check/index.html"];
+  "guide/sorento-carnival/index.html", "guide/rent-lease-installment-cost/index.html", "guide/quote-and-credit-check/index.html", "guide/rental-end-buyout-return/index.html", "guide/rental-quote-checklist/index.html"];
 
 test("public pages name the same company, representative and email", () => {
   for (const file of publicPages) {
@@ -46,7 +46,7 @@ test("the vehicle guide is listed, linked and carries no amounts", () => {
 });
 
 test("every guide page is listed, reachable from another guide and carries no amounts", () => {
-  const slugs = ["sorento-carnival", "rent-lease-installment-cost", "quote-and-credit-check"];
+  const slugs = ["sorento-carnival", "rent-lease-installment-cost", "quote-and-credit-check", "rental-end-buyout-return", "rental-quote-checklist"];
   const sitemap = read("sitemap.xml");
   const linked = new Set();
   for (const slug of slugs) {
